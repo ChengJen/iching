@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>我的看卦系統</title>
+  <meta name="description" content="易經看卦系統：內建六十四卦 384 爻經文、彖傳、象傳，8×8 矩陣選本卦，點爻即時變卦，錯綜互卦一次展開，支援亂數取卦與梅花易數年月日時起卦。">
+  <meta property="og:title" content="我的看卦系統">
+  <meta property="og:description" content="六十四卦 384 爻經文全內建，點任一爻立刻變出變卦，錯綜互卦一次展開，還能亂數取卦或梅花易數起卦。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://chengjen.github.io/iching/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23b91c1c'/%3E%3Ctext x='50' y='72' font-size='64' text-anchor='middle' fill='white'%3E%E2%98%B0%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
   <style>
@@ -122,6 +128,13 @@
           <span id="toggleMatrixText">收合 8×8 八卦矩陣</span>
         </button>
 
+        <!-- 抖內（Ko-fi）按鈕 -->
+        <a href="https://ko-fi.com/chengjenli" target="_blank" rel="noopener noreferrer"
+          class="px-3 py-2 text-sm font-bold rounded-md border border-amber-600 bg-amber-50 text-amber-800 hover:bg-amber-100 transition flex items-center gap-1.5"
+          title="喜歡這個看卦系統的話，歡迎請牛馬喝杯咖啡（Ko-fi 自願抖內）">
+          <span aria-hidden="true">☕</span><span>請我喝咖啡</span>
+        </a>
+
         <!-- 取卦（亂數／時辰）按鈕 -->
         <button id="timeDivinationBtn" type="button"
           class="px-3 py-2 text-sm font-bold rounded-md bg-red-700 text-white hover:bg-red-800 transition shadow-sm flex items-center gap-1.5">
@@ -226,6 +239,9 @@
 
   <footer class="bg-white border-t border-gray-200 mt-8 py-4 text-center text-xs text-gray-500">
     我的看卦系統 ｜ 內建完整六十四卦（384爻）經文、彖傳、象傳與二進制錯綜互變運算
+    <br class="sm:hidden">
+    <span class="hidden sm:inline">｜</span>
+    覺得好用，歡迎<a href="https://ko-fi.com/chengjenli" target="_blank" rel="noopener noreferrer" class="text-amber-700 font-bold hover:underline">請牛馬喝杯咖啡 ☕</a>（Ko-fi 自願抖內）
   </footer>
 
   <!-- 取卦彈出視窗 (Modal，不使用 alert) -->
@@ -250,10 +266,10 @@
 
       <!-- 選項二：年月日時起卦（梅花易數） -->
       <div class="p-4 bg-gray-50 rounded-md border border-gray-200 space-y-2">
-        <div class="font-bold text-gray-900 text-base">2. 年月日時起卦（梅花易數）</div>
+        <div class="font-bold text-gray-900 text-base">2. 年月日時起卦（梅花易數・農民曆）</div>
         <div id="timeFormulaPreview" class="text-xs text-gray-700 font-mono bg-white p-2.5 rounded border border-gray-200 leading-relaxed"></div>
         <p class="text-[11px] text-gray-500">
-          公式：上卦=(年+月+日)%8，下卦=(年+月+日+時)%8，動爻=(年+月+日+時)%6（餘 0 取 8 或 6）；先天八卦序數：1乾 2兌 3離 4震 5巽 6坎 7艮 8坤。
+          公式（農民曆）：上卦=(年支序數+農曆月+農曆日)%8，下卦=(年支序數+農曆月+農曆日+時支序數)%8，動爻=(年支序數+農曆月+農曆日+時支序數)%6（餘 0 取 8 或 6）；地支序數：子1 丑2 寅3 卯4 辰5 巳6 午7 未8 申9 酉10 戌11 亥12，閏月以該月數計；先天八卦序數：1乾 2兌 3離 4震 5巽 6坎 7艮 8坤。
         </p>
         <button id="plumBlossomBtn" type="button"
           class="w-full py-2.5 bg-gray-900 text-white text-sm font-bold rounded hover:bg-gray-700 transition shadow-sm">
@@ -326,7 +342,8 @@
           { name: '六四', text: '括囊，无咎，无譽。', xiang: '括囊无咎，慎不害也。' },
           { name: '六五', text: '黃裳，元吉。', xiang: '黃裳元吉，文在中也。' },
           { name: '上六', text: '龍戰于野，其血玄黃。', xiang: '龍戰于野，其道窮也。' }
-        ]
+        ],
+        extra: { name: '用六', text: '利永貞。', xiang: '用六永貞，以大終也。' }
       },
       '000001': {
         index: 1, name: '復', symbol: '䷗', upper: '地', lower: '雷',
@@ -1208,7 +1225,8 @@
           { name: '九四', text: '或躍在淵，無咎。', xiang: '或躍在淵，進無咎也。' },
           { name: '九五', text: '飛龍在天，利見大人。', xiang: '飛龍在天，大人造也。' },
           { name: '上九', text: '亢龍有悔。', xiang: '亢龍有悔，盈不可久也。' }
-        ]
+        ],
+        extra: { name: '用九', text: '見群龍无首，吉。', xiang: '用九，天德不可為首也。' }
       }
     };
 
@@ -1287,6 +1305,22 @@
             <div class="px-1 text-xs sm:text-sm font-serif-tc font-bold ${isChanged ? 'text-red-700' : 'text-gray-900'} whitespace-nowrap">${yaoData.name}</div>
             <div class="px-2 py-1.5 text-xs sm:text-sm font-serif-tc text-gray-900 leading-snug">${yaoData.text}</div>
             <div class="px-2 py-1.5 text-xs sm:text-sm font-serif-tc text-gray-700 leading-snug border-l border-gray-200/70">${yaoData.xiang}</div>
+          </div>
+        `;
+      }
+
+      // 乾卦「用九」、坤卦「用六」特殊爻辭（六爻全變時用）
+      if (g.extra) {
+        rowsHTML += `
+          <div class="grid grid-cols-[44px_26px_80px_24px_22px_44px_1fr_1fr] sm:grid-cols-[50px_30px_100px_28px_26px_48px_1fr_1.15fr] items-center border-t-2 border-gray-400 bg-amber-50 min-h-[38px]">
+            <div class="text-[10px] sm:text-[11px] font-mono text-gray-500 text-center border-r border-gray-200 h-full flex items-center justify-center">—</div>
+            <div class="h-full flex items-center justify-center font-mono text-sm font-bold border-r border-gray-200 text-amber-800">${bin === '111111' ? '9' : '6'}</div>
+            <div class="px-1.5 sm:px-2 flex items-center text-[10px] sm:text-[11px] text-gray-500">六爻全變</div>
+            <div class="h-full"></div>
+            <div class="flex items-center justify-center"></div>
+            <div class="px-1 text-xs sm:text-sm font-serif-tc font-bold text-amber-800 whitespace-nowrap">${g.extra.name}</div>
+            <div class="px-2 py-1.5 text-xs sm:text-sm font-serif-tc text-gray-900 leading-snug">${g.extra.text}</div>
+            <div class="px-2 py-1.5 text-xs sm:text-sm font-serif-tc text-gray-700 leading-snug border-l border-gray-200/70">${g.extra.xiang}</div>
           </div>
         `;
       }
@@ -1434,7 +1468,30 @@
       renderAll();
     }
 
-    // 取得當前西元與時辰資訊，計算梅花易數起卦
+    // 農民曆（農曆）換算：用瀏覽器內建的中國曆法（Intl chinese calendar），不需外部資料庫
+    // 回傳 { ganzhi: '丙午', yearBranch: '午', yearBranchNum: 7, lunarMonth: 11, lunarMonthName: '冬月', isLeapMonth: false, lunarDay: 22 }
+    function getLunarInfo(date) {
+      const zhiNames = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+      const monthNums = { '正月': 1, '二月': 2, '三月': 3, '四月': 4, '五月': 5, '六月': 6, '七月': 7, '八月': 8, '九月': 9, '十月': 10, '冬月': 11, '十一月': 11, '臘月': 12, '十二月': 12 };
+      try {
+        const parts = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', { year: 'numeric', month: 'long', day: 'numeric' }).formatToParts(date);
+        const get = (type) => (parts.find(p => p.type === type) || {}).value || '';
+        const ganzhi = get('yearName');
+        const monthRaw = get('month');
+        const isLeapMonth = monthRaw.startsWith('閏');
+        const lunarMonthName = isLeapMonth ? monthRaw.slice(1) : monthRaw;
+        const lunarMonth = monthNums[lunarMonthName];
+        const lunarDay = parseInt(get('day'), 10);
+        const yearBranch = ganzhi.charAt(1);
+        const yearBranchNum = zhiNames.indexOf(yearBranch) + 1;
+        if (!ganzhi || !lunarMonth || !lunarDay || yearBranchNum < 1) return null;
+        return { ganzhi, yearBranch, yearBranchNum, lunarMonth, lunarMonthName: monthRaw, isLeapMonth, lunarDay };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // 梅花易數年月日時起卦（農民曆）：年用年支序數、月日用農曆月日、時用時支序數，閏月以該月數計
     function getPlumBlossomCalc() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1446,9 +1503,15 @@
       const hNum = Math.floor(((hr + 1) % 24) / 2) + 1;
       const hName = zhiNames[hNum - 1];
 
-      const upperNum = (y + m + d) % 8 || 8;
-      const lowerNum = (y + m + d + hNum) % 8 || 8;
-      const movingLine = (y + m + d + hNum) % 6 || 6; // 1=初爻, 6=上爻
+      const lunar = getLunarInfo(now);
+      // 瀏覽器不支援農曆換算時，退回西元年月日數字（預覽會標明）
+      const yearNum = lunar ? lunar.yearBranchNum : y;
+      const monthNum = lunar ? lunar.lunarMonth : m;
+      const dayNum = lunar ? lunar.lunarDay : d;
+
+      const upperNum = (yearNum + monthNum + dayNum) % 8 || 8;
+      const lowerNum = (yearNum + monthNum + dayNum + hNum) % 8 || 8;
+      const movingLine = (yearNum + monthNum + dayNum + hNum) % 6 || 6; // 1=初爻, 6=上爻
 
       const upper = XIANTIAN_BAGUA[upperNum];
       const lower = XIANTIAN_BAGUA[lowerNum];
@@ -1459,7 +1522,7 @@
       chars[movingIdx] = chars[movingIdx] === '1' ? '0' : '1';
       const changedBin = chars.join('');
 
-      return { y, m, d, hr, hNum, hName, upperNum, lowerNum, upper, lower, movingLine, movingIdx, bin, changedBin };
+      return { y, m, d, hr, hNum, hName, lunar, yearNum, monthNum, dayNum, upperNum, lowerNum, upper, lower, movingLine, movingIdx, bin, changedBin };
     }
 
     // 亂數取卦
@@ -1492,11 +1555,15 @@
       const openModal = () => {
         const c = getPlumBlossomCalc();
         const g = HEXAGRAMS[c.bin];
+        const lunarText = c.lunar
+          ? `農曆${c.lunar.ganzhi}年${c.lunar.lunarMonthName}${c.lunar.lunarDay}日（年支${c.lunar.yearBranch}=${c.yearNum}）`
+          : '此瀏覽器不支援農曆換算，改用西元年月日數字';
         previewEl.innerHTML =
-          `當前時間：${c.y}年 ${c.m}月 ${c.d}日 ${c.hr}:00（${c.hName}時，數=${c.hNum}）<br>` +
-          `上卦=(${c.y}+${c.m}+${c.d})%8 → ${c.upperNum} (${c.upper.name})<br>` +
-          `下卦=(${c.y}+${c.m}+${c.d}+${c.hNum})%8 → ${c.lowerNum} (${c.lower.name})<br>` +
-          `動爻=(${c.y}+${c.m}+${c.d}+${c.hNum})%6 → 第 ${c.movingLine} 爻動<br>` +
+          `當前時間：${c.y}年${c.m}月${c.d}日 ${c.hr}:00（${c.hName}時，數=${c.hNum}）<br>` +
+          `${lunarText}<br>` +
+          `上卦=(${c.yearNum}+${c.monthNum}+${c.dayNum})%8 → ${c.upperNum} (${c.upper.name})<br>` +
+          `下卦=(${c.yearNum}+${c.monthNum}+${c.dayNum}+${c.hNum})%8 → ${c.lowerNum} (${c.lower.name})<br>` +
+          `動爻=(${c.yearNum}+${c.monthNum}+${c.dayNum}+${c.hNum})%6 → 第 ${c.movingLine} 爻動<br>` +
           `<span class="text-red-700 font-bold">預覽結果：${g.symbol} ${g.name}（第 ${c.movingLine} 爻變）</span>`;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -1510,6 +1577,7 @@
       document.getElementById('closeModalBtn').addEventListener('click', closeModal);
       document.getElementById('confirmModalBtn').addEventListener('click', closeModal);
       modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
       document.getElementById('randomGuaBtn').addEventListener('click', () => {
         doRandomDivination();
