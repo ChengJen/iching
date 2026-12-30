@@ -154,7 +154,7 @@
             六十四卦本卦選擇器
           </div>
           <div class="text-xs sm:text-sm text-gray-600">
-            目前本卦：<span id="currentGuaLabel" class="font-bold gua-name-red">61 大有 (101111)</span>
+            目前本卦：<span id="currentGuaLabel" class="font-bold gua-name-red">61 大有 (111101)</span>
           </div>
         </div>
         <div id="matrixContainer" class="min-w-[740px]"></div>
@@ -175,7 +175,7 @@
             <span class="font-bold text-base tracking-widest">【本卦】</span>
             <span class="text-xs text-gray-300">點擊下方任一爻（可多選）直接切換右側變卦</span>
           </div>
-          <span id="mainGuaBadge" class="text-xs font-mono bg-gray-700 px-2 py-0.5 rounded">序號 61 | 101111</span>
+          <span id="mainGuaBadge" class="text-xs font-mono bg-gray-700 px-2 py-0.5 rounded">序號 61 | 111101</span>
         </div>
         <div id="mainGuaContainer" class="p-3 sm:p-4"></div>
       </div>
@@ -325,6 +325,12 @@
      */
     function getWeightDecimal(bin) {
       return parseInt(bin[0]) * 1 + parseInt(bin[1]) * 2 + parseInt(bin[2]) * 4 + parseInt(bin[3]) * 8 + parseInt(bin[4]) * 16 + parseInt(bin[5]) * 32;
+    }
+
+    // 顯示用二進位：初爻在左（最高位 2^5）、上爻在右（2^0），與序號的二進位寫法一致
+    // 內部 bin 仍為上爻在前（索引 0=上爻 … 5=初爻），僅顯示時反轉
+    function displayBinary(bin) {
+      return bin.split('').reverse().join('');
     }
 
     /**
@@ -1334,7 +1340,7 @@
             <span class="gua-name-red font-serif-tc font-black text-2xl sm:text-3xl leading-none">${g.name}</span>
             <span class="gua-name-red text-2xl sm:text-3xl leading-none" title="${g.upper}${g.lower}${g.name}">${g.symbol}</span>
             <span class="font-mono text-xs sm:text-sm font-bold bg-gray-100 border border-gray-300 text-gray-800 px-1.5 py-0.5 rounded">
-              #${decVal} · ${bin}
+              #${decVal} · ${displayBinary(bin)}
             </span>
             <span class="font-serif-tc text-sm sm:text-base font-medium text-gray-900">${g.guaci}</span>
           </div>
@@ -1383,7 +1389,7 @@
         `;
       } else {
         const decVal = getWeightDecimal(changedBinary);
-        badge.textContent = `序號 ${decVal} | ${changedBinary}`;
+        badge.textContent = `序號 ${decVal} | ${displayBinary(changedBinary)}`;
         badge.classList.remove('hidden');
         container.innerHTML = buildHexagramHTML(changedBinary, false);
       }
@@ -1393,22 +1399,22 @@
     function renderAll() {
       const mainG = HEXAGRAMS[mainBinary];
       const mainDec = getWeightDecimal(mainBinary);
-      document.getElementById('currentGuaLabel').textContent = `${mainDec} ${mainG.name} (${mainBinary})`;
-      document.getElementById('mainGuaBadge').textContent = `序號 ${mainDec} | ${mainBinary}`;
+      document.getElementById('currentGuaLabel').textContent = `${mainDec} ${mainG.name} (${displayBinary(mainBinary)})`;
+      document.getElementById('mainGuaBadge').textContent = `序號 ${mainDec} | ${displayBinary(mainBinary)}`;
       document.getElementById('mainGuaContainer').innerHTML = buildHexagramHTML(mainBinary, true);
 
       renderChangedGua();
 
       const cuoBin = getCuoBinary(mainBinary);
-      document.getElementById('cuoGuaBadge').textContent = `序號 ${getWeightDecimal(cuoBin)} | ${cuoBin}`;
+      document.getElementById('cuoGuaBadge').textContent = `序號 ${getWeightDecimal(cuoBin)} | ${displayBinary(cuoBin)}`;
       document.getElementById('cuoGuaContainer').innerHTML = buildHexagramHTML(cuoBin, false);
 
       const zongBin = getZongBinary(mainBinary);
-      document.getElementById('zongGuaBadge').textContent = `序號 ${getWeightDecimal(zongBin)} | ${zongBin}`;
+      document.getElementById('zongGuaBadge').textContent = `序號 ${getWeightDecimal(zongBin)} | ${displayBinary(zongBin)}`;
       document.getElementById('zongGuaContainer').innerHTML = buildHexagramHTML(zongBin, false);
 
       const huBin = getHuBinary(mainBinary);
-      document.getElementById('huGuaBadge').textContent = `序號 ${getWeightDecimal(huBin)} | ${huBin}`;
+      document.getElementById('huGuaBadge').textContent = `序號 ${getWeightDecimal(huBin)} | ${displayBinary(huBin)}`;
       document.getElementById('huGuaContainer').innerHTML = buildHexagramHTML(huBin, false);
 
       document.querySelectorAll('.matrix-cell').forEach(cell => {
@@ -1437,9 +1443,9 @@
           const g = HEXAGRAMS[bin];
           html += `
             <td class="matrix-cell border border-gray-300 p-1 cursor-pointer select-none ${bin === mainBinary ? 'active' : ''}"
-                data-bin="${bin}" onclick="selectMainGua('${bin}')" title="上${upper.name}(${upper.displayBin}｜爻${upper.bin}) + 下${lower.name}(${lower.displayBin}｜爻${lower.bin}) = ${bin} (${decVal}) ${g.name}">
+                data-bin="${bin}" onclick="selectMainGua('${bin}')" title="下${lower.name}(${lower.displayBin}) + 上${upper.name}(${upper.displayBin}) = ${displayBinary(bin)} (${decVal}) ${g.name}（初爻在左）">
               <div class="font-bold text-sm leading-tight">${g.symbol} ${g.name}</div>
-              <div class="cell-sub font-mono text-[10px] text-gray-500 leading-tight mt-0.5">${bin}</div>
+              <div class="cell-sub font-mono text-[10px] text-gray-500 leading-tight mt-0.5">${displayBinary(bin)}</div>
               <div class="cell-sub font-mono text-[10px] font-bold text-gray-700 leading-tight">${decVal}</div>
             </td>
           `;
