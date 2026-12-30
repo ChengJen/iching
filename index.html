@@ -1468,27 +1468,75 @@
       renderAll();
     }
 
-    // 農民曆（農曆）換算：用瀏覽器內建的中國曆法（Intl chinese calendar），不需外部資料庫
-    // 回傳 { ganzhi: '丙午', yearBranch: '午', yearBranchNum: 7, lunarMonth: 11, lunarMonthName: '冬月', isLeapMonth: false, lunarDay: 22 }
+    // 農民曆（農曆）換算：1900–2100 年農曆資料表（每筆編碼該年閏月與各月大小），
+    // 不依賴瀏覽器的 Intl 中國曆法支援，任何瀏覽器結果一致。基準日：1900-01-31 = 庚子年正月初一。
+    const LUNAR_INFO = [
+      0x4bd8, 0x4ae0, 0xa570, 0x54d5, 0xd260, 0xd950, 0x16554, 0x56a0, 0x9ad0, 0x55d2,
+      0x4ae0, 0xa5b6, 0xa4d0, 0xd250, 0x1d255, 0xb540, 0xd6a0, 0x18da3, 0x95b0, 0x14977,
+      0x4970, 0xa4b0, 0x1b0b6, 0x6a50, 0x6d40, 0x1ab54, 0x2b60, 0x9570, 0x52f2, 0x4970,
+      0x6566, 0xd4a0, 0xea50, 0x16a95, 0x5ad0, 0x2b60, 0x186e3, 0x92e0, 0x1c8d7, 0xc950,
+      0xd4a0, 0x1d8a6, 0xb550, 0x56a0, 0x1a5b4, 0x25d0, 0x92d0, 0xd2b2, 0xa950, 0xb557,
+      0x6ca0, 0xb550, 0x15355, 0x4db0, 0x25b0, 0x18573, 0x52b0, 0xa9a8, 0xe950, 0x6aa0,
+      0xaea6, 0xab50, 0x4b60, 0xaae4, 0xa570, 0x5260, 0xf263, 0xd950, 0x5b57, 0x56a0,
+      0x96d0, 0x4dd5, 0x4ad0, 0xa4d0, 0xd4d4, 0xd250, 0xd558, 0xb540, 0xb6a0, 0x195a6,
+      0x95b0, 0x49b0, 0xa974, 0xa4b0, 0xb27a, 0x6a50, 0x6d40, 0x1ad47, 0xab60, 0x9570,
+      0x4af5, 0x4970, 0x64b0, 0x74a3, 0xea50, 0x6b58, 0x5ac0, 0xab60, 0x96e5, 0x92e0,
+      0xc960, 0xd954, 0xd4a0, 0xda50, 0x7552, 0x56a0, 0xabb7, 0x25d0, 0x92d0, 0xcab5,
+      0xa950, 0xb4a0, 0xbca4, 0xad50, 0x55d9, 0x4ba0, 0xa5b0, 0x15176, 0x5270, 0xa930,
+      0x7954, 0x6aa0, 0xad50, 0x5b52, 0x4b60, 0xa6e6, 0xa4f0, 0x5260, 0xea65, 0xd520,
+      0xdaa0, 0x76a3, 0x96d0, 0x4afb, 0x4ad0, 0xa4d0, 0x1d0b6, 0xd250, 0xd520, 0xdd45,
+      0xb5a0, 0x56d0, 0x55b2, 0x49b0, 0xa577, 0xa4b0, 0xaa50, 0x1b255, 0x6d20, 0xada0,
+      0x14b63, 0x9370, 0x49f8, 0x4970, 0x64b0, 0x168a6, 0xea50, 0x6b20, 0x1a6c4, 0xaae0,
+      0x92e0, 0xd2e3, 0xc960, 0xd557, 0xd4a0, 0xda50, 0x5d55, 0x56a0, 0xa6d0, 0x55d4,
+      0x92d0, 0xa9b8, 0xa950, 0xb4a0, 0xb6a6, 0xad50, 0x55a0, 0xaba4, 0xa5b0, 0x52b0,
+      0xb273, 0x6930, 0x7337, 0x6aa0, 0xad50, 0x14b55, 0x4b60, 0xa570, 0x54e4, 0xd160,
+      0xe968, 0xd520, 0xdaa0, 0x16aa6, 0x56d0, 0x4ae0, 0xa9d4, 0xa2d0, 0xd150, 0xf252,
+      0xd520
+    ];
     function getLunarInfo(date) {
       const zhiNames = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
-      const monthNums = { '正月': 1, '二月': 2, '三月': 3, '四月': 4, '五月': 5, '六月': 6, '七月': 7, '八月': 8, '九月': 9, '十月': 10, '冬月': 11, '十一月': 11, '臘月': 12, '十二月': 12 };
-      try {
-        const parts = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', { year: 'numeric', month: 'long', day: 'numeric' }).formatToParts(date);
-        const get = (type) => (parts.find(p => p.type === type) || {}).value || '';
-        const ganzhi = get('yearName');
-        const monthRaw = get('month');
-        const isLeapMonth = monthRaw.startsWith('閏');
-        const lunarMonthName = isLeapMonth ? monthRaw.slice(1) : monthRaw;
-        const lunarMonth = monthNums[lunarMonthName];
-        const lunarDay = parseInt(get('day'), 10);
-        const yearBranch = ganzhi.charAt(1);
-        const yearBranchNum = zhiNames.indexOf(yearBranch) + 1;
-        if (!ganzhi || !lunarMonth || !lunarDay || yearBranchNum < 1) return null;
-        return { ganzhi, yearBranch, yearBranchNum, lunarMonth, lunarMonthName: monthRaw, isLeapMonth, lunarDay };
-      } catch (e) {
-        return null;
+      const ganNames = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+      const monthNames = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '臘月'];
+      let offset = Math.floor((Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) - Date.UTC(1900, 0, 31)) / 86400000);
+      if (offset < 0) return null;
+      const yearDays = (info) => {
+        let sum = 348;
+        for (let i = 0x8000; i > 0x8; i >>= 1) sum += (info & i) ? 1 : 0;
+        if (info & 0xf) sum += (info & 0x10000) ? 30 : 29;
+        return sum;
+      };
+      let year = 1900;
+      while (year <= 2100) {
+        const yd = yearDays(LUNAR_INFO[year - 1900]);
+        if (offset < yd) break;
+        offset -= yd; year++;
       }
+      if (year > 2100) return null;
+      const info = LUNAR_INFO[year - 1900];
+      const leapMonth = info & 0xf;
+      let lunarMonth = 1, isLeapMonth = false;
+      while (lunarMonth <= 12) {
+        const mdays = (info & (1 << (16 - lunarMonth))) ? 30 : 29;
+        if (offset < mdays) break;
+        offset -= mdays;
+        if (lunarMonth === leapMonth) {
+          const leapDays = (info & 0x10000) ? 30 : 29;
+          if (offset < leapDays) { isLeapMonth = true; break; }
+          offset -= leapDays;
+        }
+        lunarMonth++;
+      }
+      if (lunarMonth > 12) return null;
+      const ganzhi = ganNames[(year - 4) % 10] + zhiNames[(year - 4) % 12];
+      return {
+        ganzhi,
+        yearBranch: zhiNames[(year - 4) % 12],
+        yearBranchNum: (year - 4) % 12 + 1,
+        lunarMonth,
+        lunarMonthName: (isLeapMonth ? '閏' : '') + monthNames[lunarMonth - 1],
+        isLeapMonth,
+        lunarDay: offset + 1
+      };
     }
 
     // 梅花易數年月日時起卦（農民曆）：年用年支序數、月日用農曆月日、時用時支序數，閏月以該月數計
@@ -1557,7 +1605,7 @@
         const g = HEXAGRAMS[c.bin];
         const lunarText = c.lunar
           ? `農曆${c.lunar.ganzhi}年${c.lunar.lunarMonthName}${c.lunar.lunarDay}日（年支${c.lunar.yearBranch}=${c.yearNum}）`
-          : '此瀏覽器不支援農曆換算，改用西元年月日數字';
+          : '農曆換算超出 1900–2100 年範圍，改用西元年月日數字';
         previewEl.innerHTML =
           `當前時間：${c.y}年${c.m}月${c.d}日 ${c.hr}:00（${c.hName}時，數=${c.hNum}）<br>` +
           `${lunarText}<br>` +
